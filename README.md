@@ -6,6 +6,13 @@
 
 This skill automatically compresses your Clawdbot conversation when approaching token limits, allowing conversations to continue indefinitely without manual resets. It monitors context usage and intelligently compresses at 80% capacity while preserving important information.
 
+## What's New in v1.1
+
+- **Fixed context monitoring** - Correctly interprets session usage data
+- **Proper integration** - Uses hooks.internal for more reliable operation
+- **Improved installation** - Automatically configures hooks in the correct location
+- **Accurate status reporting** - Fixed percentage calculation and reporting
+
 ## Features
 
 - **Automatic monitoring** - Tracks context usage in real-time
@@ -106,9 +113,9 @@ python3 compress-session.py --dry-run --preserve-recent 10
 - Node.js 18+
 - jq (for cron monitoring)
 
-## Limitations
+## Automatic Operation
 
-Currently requires manual triggering or external monitoring. Future versions of Clawdbot may support native afterResponse hooks for fully automatic operation.
+This skill now uses Clawdbot's hooks.internal system for fully automatic operation - no manual triggering or cron jobs needed. It properly monitors context usage after each message and triggers compression when needed.
 
 ## Contributing
 

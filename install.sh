@@ -41,19 +41,23 @@ try:
     with open(config_path, 'r') as f:
         config = json.load(f)
     
-    # Ensure the structure exists
-    if 'agents' not in config:
-        config['agents'] = {}
-    if 'defaults' not in config['agents']:
-        config['agents']['defaults'] = {}
-    if 'hooks' not in config['agents']['defaults']:
-        config['agents']['defaults']['hooks'] = {}
-    if 'afterResponse' not in config['agents']['defaults']['hooks']:
-        config['agents']['defaults']['hooks']['afterResponse'] = []
+    # Ensure the hooks structure exists (using hooks.internal, which is the proper location)
+    if 'hooks' not in config:
+        config['hooks'] = {}
+    if 'internal' not in config['hooks']:
+        config['hooks']['internal'] = {}
+    if 'enabled' not in config['hooks']['internal']:
+        config['hooks']['internal']['enabled'] = True
+    if 'entries' not in config['hooks']['internal']:
+        config['hooks']['internal']['entries'] = {}
     
-    # Add our hook if not already present
-    if hook_path not in config['agents']['defaults']['hooks']['afterResponse']:
-        config['agents']['defaults']['hooks']['afterResponse'].append(hook_path)
+    # Add our hook as an entry
+    config['hooks']['internal']['entries']['auto-compress'] = {
+        'enabled': True,
+        'env': {
+            'MODULE_PATH': hook_path
+        }
+    }
     
     # Write back
     with open(config_path, 'w') as f:
@@ -71,12 +75,12 @@ echo "📝 Creating convenience commands..."
 
 cat > "$HOME/.local/bin/compress-status" <<'EOF'
 #!/bin/bash
-node /home/ubuntu/clawd/skills/auto-compress/context-monitor.js status
+node "$SKILL_DIR/context-monitor.js" status
 EOF
 
 cat > "$HOME/.local/bin/compress-now" <<'EOF'
 #!/bin/bash
-node /home/ubuntu/clawd/skills/auto-compress/context-monitor.js compress-now
+node "$SKILL_DIR/context-monitor.js" compress-now
 EOF
 
 chmod +x "$HOME/.local/bin/compress-status"

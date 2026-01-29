@@ -53,8 +53,19 @@ function saveState(state) {
 // Get current session status
 function getSessionStatus() {
   try {
-    const result = execSync('clawdbot session status --json', { encoding: 'utf8' });
-    return JSON.parse(result);
+    const result = execSync('clawdbot sessions list --json --limit 1 --active-minutes 5', { encoding: 'utf8' });
+    const data = JSON.parse(result);
+    // Extract the first session from the sessions array
+    if (data && data.sessions && data.sessions.length > 0) {
+      const session = data.sessions[0];
+      // Put spread first, then override with correct mappings
+      return {
+        ...session,
+        contextTokens: session.totalTokens || 0,     // Current usage
+        maxContextTokens: session.contextTokens || 200000  // Max available
+      };
+    }
+    return null;
   } catch (e) {
     console.error('Error getting session status:', e);
     return null;
@@ -174,7 +185,7 @@ if (require.main === module) {
     
     console.log('📊 Auto-Compression Status');
     console.log('─'.repeat(40));
-    console.log(`Context Usage: ${usage}%`);
+    console.log(`Context Usage: ${usage}% (${status?.contextTokens?.toLocaleString() || 0} / ${status?.maxContextTokens?.toLocaleString() || 0})`);
     console.log(`Compressions: ${state.compressionCount}`);
     console.log(`Total Saved: ${state.totalTokensSaved.toLocaleString()} tokens`);
     console.log(`Last Compression: ${state.lastCompression ? new Date(state.lastCompression).toLocaleString() : 'Never'}`);
