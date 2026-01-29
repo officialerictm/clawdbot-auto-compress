@@ -1,0 +1,9 @@
+{
+  "threshold": 0.8,
+  "warningThreshold": 0.7,
+  "preserveRecent": 20,
+  "compressTools": true,
+  "notifyUser": true,
+  "checkInterval": 5000,
+  "minTimeBetweenCompressions": 300000
+}
